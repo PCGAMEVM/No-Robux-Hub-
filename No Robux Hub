@@ -1,0 +1,182 @@
+--==================================================
+-- NoRobux Hub X | Full GUI + Music System
+--==================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local LocalPlayer = Players.LocalPlayer
+
+--==================================================
+-- ScreenGui
+--==================================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "NoRobuxHubX"
+gui.ResetOnSpawn = false
+gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+--==================================================
+-- Loading Screen
+--==================================================
+local loading = Instance.new("Frame", gui)
+loading.Size = UDim2.fromScale(1,1)
+loading.BackgroundColor3 = Color3.new(0,0,0)
+
+local title = Instance.new("TextLabel", loading)
+title.Text = "NoRobux Hub X"
+title.Size = UDim2.fromScale(1,0.2)
+title.Position = UDim2.fromScale(0,0.35)
+title.TextColor3 = Color3.new(1,1,1)
+title.TextScaled = true
+title.BackgroundTransparency = 1
+
+local barBg = Instance.new("Frame", loading)
+barBg.Size = UDim2.fromScale(0.6,0.02)
+barBg.Position = UDim2.fromScale(0.2,0.6)
+barBg.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+local bar = Instance.new("Frame", barBg)
+bar.Size = UDim2.fromScale(0,1)
+bar.BackgroundColor3 = Color3.new(1,1,1)
+
+TweenService:Create(bar, TweenInfo.new(2), {
+	Size = UDim2.fromScale(1,1)
+}):Play()
+
+task.wait(2.2)
+loading:Destroy()
+
+--==================================================
+-- Main Frame
+--==================================================
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.fromScale(0.6,0.6)
+main.Position = UDim2.fromScale(0.2,0.2)
+main.BackgroundColor3 = Color3.fromRGB(180,255,220)
+main.Active = true
+main.Draggable = true
+
+--==================================================
+-- Header
+--==================================================
+local header = Instance.new("Frame", main)
+header.Size = UDim2.fromScale(1,0.1)
+header.BackgroundColor3 = Color3.fromRGB(30,30,30)
+
+local title2 = Instance.new("TextLabel", header)
+title2.Text = "NoRobux Hub X"
+title2.Size = UDim2.fromScale(0.5,1)
+title2.TextColor3 = Color3.new(1,1,1)
+title2.TextScaled = true
+title2.BackgroundTransparency = 1
+
+local function topBtn(txt,pos)
+	local b = Instance.new("TextButton", header)
+	b.Text = txt
+	b.Size = UDim2.fromScale(0.08,0.8)
+	b.Position = pos
+	b.BackgroundColor3 = Color3.fromRGB(80,80,80)
+	b.TextColor3 = Color3.new(1,1,1)
+	return b
+end
+
+local closeBtn = topBtn("X", UDim2.fromScale(0.9,0.1))
+local miniBtn  = topBtn("-", UDim2.fromScale(0.8,0.1))
+local fullBtn  = topBtn("□", UDim2.fromScale(0.7,0.1))
+
+closeBtn.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+local minimized = false
+miniBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	main.Size = minimized and UDim2.fromScale(0.3,0.1) or UDim2.fromScale(0.6,0.6)
+end)
+
+fullBtn.MouseButton1Click:Connect(function()
+	main.Size = UDim2.fromScale(1,1)
+	main.Position = UDim2.fromScale(0,0)
+end)
+
+--==================================================
+-- Left / Right Panels
+--==================================================
+local left = Instance.new("Frame", main)
+left.Size = UDim2.fromScale(0.5,0.9)
+left.Position = UDim2.fromScale(0,0.1)
+left.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+local right = Instance.new("Frame", main)
+right.Size = UDim2.fromScale(0.5,0.9)
+right.Position = UDim2.fromScale(0.5,0.1)
+right.BackgroundColor3 = Color3.fromRGB(15,15,15)
+
+--==================================================
+-- MUSIC SYSTEM
+--==================================================
+local music = Instance.new("Sound")
+music.Parent = SoundService
+music.Looped = true
+music.Volume = 1
+
+local currentId
+
+local idBox = Instance.new("TextBox", left)
+idBox.PlaceholderText = "Sound ID"
+idBox.Size = UDim2.fromScale(0.8,0.1)
+idBox.Position = UDim2.fromScale(0.1,0.1)
+idBox.TextColor3 = Color3.new(1,1,1)
+idBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+local function btn(text,pos,color)
+	local b = Instance.new("TextButton", left)
+	b.Text = text
+	b.Size = UDim2.fromScale(0.35,0.1)
+	b.Position = pos
+	b.BackgroundColor3 = color
+	b.TextColor3 = Color3.new(1,1,1)
+	return b
+end
+
+local setBtn  = btn("Set ID", UDim2.fromScale(0.1,0.25), Color3.fromRGB(80,80,80))
+local playBtn = btn("Play",   UDim2.fromScale(0.1,0.4), Color3.fromRGB(0,170,120))
+local stopBtn = btn("Stop",   UDim2.fromScale(0.55,0.4),Color3.fromRGB(170,60,60))
+
+setBtn.MouseButton1Click:Connect(function()
+	if tonumber(idBox.Text) then
+		currentId = idBox.Text
+		music.SoundId = "rbxassetid://"..currentId
+	end
+end)
+
+playBtn.MouseButton1Click:Connect(function()
+	if currentId and not music.IsPlaying then
+		music:Play()
+	end
+end)
+
+stopBtn.MouseButton1Click:Connect(function()
+	if music.IsPlaying then
+		music:Stop()
+	end
+end)
+
+--==================================================
+-- PLAYER LIST
+--==================================================
+local list = Instance.new("UIListLayout", right)
+list.Padding = UDim.new(0,10)
+
+for _,plr in pairs(Players:GetPlayers()) do
+	local card = Instance.new("Frame", right)
+	card.Size = UDim2.fromScale(0.9,0.15)
+	card.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+	local name = Instance.new("TextLabel", card)
+	name.Text = plr.Name
+	name.Size = UDim2.fromScale(1,1)
+	name.TextColor3 = Color3.new(1,1,1)
+	name.TextScaled = true
+	name.BackgroundTransparency = 1
+end
